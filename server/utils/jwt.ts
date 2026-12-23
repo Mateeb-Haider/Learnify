@@ -22,7 +22,7 @@ export const accessTokenOptions: ITokenOpions = {
     maxAge: accessTokenExpire * 60 * 60 * 1000,
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: process.env.NODE_ENV === 'production',
 };
 
 export const refreshTokenOptions: ITokenOpions = {
@@ -30,7 +30,7 @@ export const refreshTokenOptions: ITokenOpions = {
     maxAge: refreshTokenExpire * 24 * 60 * 60 * 1000,
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: process.env.NODE_ENV === 'production',
 
 };
 

@@ -11,7 +11,8 @@ const nextConfig = {
         // Everything under /api goes to the backend EXCEPT /api/auth/*, which is
         // NextAuth (Google/GitHub sign-in) running inside this Next.js app.
         source: '/api/:path((?!auth/).*)',
-        destination: 'https://learnify-lms.duckdns.org/api/v1/:path*',
+        // Backend base URL, e.g. https://learnify-server.vercel.app/api/v1
+        destination: `${process.env.API_PROXY_TARGET || 'https://learnify-lms.duckdns.org/api/v1'}/:path`,
       },
     ];
   },

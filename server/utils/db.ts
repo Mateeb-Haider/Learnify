@@ -1,16 +1,28 @@
 import mongoose from "mongoose";
 require("dotenv").config();
 
-const dbUrl:string = process.env.DB_URI || '';
+const dbUrl: string = process.env.DB_URI || "";
+const serverless = Boolean(process.env.VERCEL);
 
-const connectDB = async () => {
-    try {
-        await mongoose.connect(dbUrl).then((data:any)=>{
-            console.log(`Database is connected with ${data.connection.host}`)
-        })
-    } catch (error: any) {
-        console.log(error.message);
-        setTimeout(connectDB, 5000)
-    }
-}
+// One shared connection per process. On Vercel a warm function reuses it
+// across requests instead of reconnecting every time.
+let connecting: Promise<typeof mongoose> | null = null;
+
+const connectDB = async (): Promise<void> => {
+  if (mongoose.connection.readyState === 1) return;
+  if (!connecting) {
+    connecting = mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 8000 });
+  }
+  try {
+    const conn = await connecting;
+    console.log(`Database is connected with ${conn.connection.host}`);
+  } catch (error: any) {
+    connecting = null;
+    console.log(error.message);
+    // A long-running server keeps retrying; a serverless request reports the failure.
+    if (serverless) throw error;
+    setTimeout(connectDB, 5000);
+  }
+};
+
 export default connectDB;

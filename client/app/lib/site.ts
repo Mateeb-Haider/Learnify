@@ -36,7 +36,8 @@ export const site = {
   email: "support@learnify.com",
 };
 
-const API = process.env.NEXT_PUBLIC_SERVER_URI || "";
+// On the server, call the backend directly (skips the /api proxy hop and works during builds).
+const API = process.env.API_PROXY_TARGET ? `${process.env.API_PROXY_TARGET.replace(/\/$/, "")}/` : process.env.NEXT_PUBLIC_SERVER_URI || "";
 
 /** Server-side fetch of the public course list. Never throws: SEO helpers must not break a page. */
 export async function fetchCourses(): Promise<any[]> {

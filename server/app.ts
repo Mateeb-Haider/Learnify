@@ -13,6 +13,9 @@ import { rateLimit } from 'express-rate-limit'
 
 export const app = express();
 
+// Behind Vercel's / a load balancer's proxy: use the real client IP for rate limiting.
+app.set("trust proxy", true);
+
 // body parser
 app.use(express.json({ limit: "50mb" }));
 
@@ -23,7 +26,8 @@ app.use(cookieParser());
 app.use(cors({
     origin: [
     'http://localhost:3000',
-    'https://learnify-learnify.vercel.app', 
+    'https://learnify-learnify.vercel.app',
+    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : []),
     'http://32.236.17.105:8000'              
     ],
     credentials: true,
@@ -36,18 +40,21 @@ app.options('*', cors());
 
 
 
-// routes
-app.use('/api/v1', userRouter, courseRouter, orderRouter, notificationRouter, analyticsRouter, layoutRouter);
-
 // Api request limit
 const limiter = rateLimit({
 	windowMs: 15 * 60 * 1000, 
 	limit: 100, 
 	standardHeaders: 'draft-8', 
 	legacyHeaders: false, 
-	ipv6Subnet: 56, 
-	
+	ipv6Subnet: 56,
+	// Requests arrive through Vercel and the Next.js proxy, so the client IP is in X-Forwarded-For.
+	validate: { trustProxy: false },
 })
+app.use(limiter);
+
+// routes
+app.use('/api/v1', userRouter, courseRouter, orderRouter, notificationRouter, analyticsRouter, layoutRouter);
+
 
 
 // test api
@@ -64,6 +71,5 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     err.statusCode = 404;
     next(err);
 });
-app.use(limiter)
 
 app.use(ErrorMiddleware);
