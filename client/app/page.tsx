@@ -1,41 +1,69 @@
-"use client";
-import React, { FC, useState } from "react";
-import Heading from "./utils/Heading";
-import Header from "./components/Header";
-import Hero from "./components/Route/Hero";
-import Courses from "./components/Route/Courses";
-import Reviews from "./components/Route/Reviews";
-import Faqs from "./components/Route/Faqs";
-import Footer from "./components/Route/Footer";
+import Home from "./components/Landing/Home";
+import JsonLd from "./components/Brand/JsonLd";
+import { fetchCourses, fetchLayout, site } from "./lib/site";
 
+export const revalidate = 600;
 
+export default async function Page() {
+  const [courses, categoryLayout, faqLayout] = await Promise.all([
+    fetchCourses(),
+    fetchLayout("Categories"),
+    fetchLayout("FAQ"),
+  ]);
+  const categories: string[] = (categoryLayout?.categories || []).map((c: any) => c.title);
+  const faq: any[] = faqLayout?.faq || [];
 
-interface Props {}
-const Page: FC<Props> = (props) => {
-  const [open, setOpen] = useState(false);
-  const [activeItem, setActiveItem] = useState(0);
-  const [route, setRoute] = useState("Login");
+  const structuredData: any[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      name: site.name,
+      url: site.url,
+      logo: `${site.url}/icon.svg`,
+      email: site.email,
+      description: site.description,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: site.name,
+      url: site.url,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${site.url}/courses?title={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+
+  if (courses.length) {
+    structuredData.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      itemListElement: courses.map((c: any, i: number) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${site.url}/course/${c._id}`,
+        name: c.name,
+      })),
+    });
+  }
+  if (faq.length) {
+    structuredData.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((f: any) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
+
   return (
-    <div>
-      <Heading
-        title="Learnify"
-        description="Learnify is a platform for students to learn and get help from teachers"
-        keywords="Mern, Machine Learning, Programming, Redux"
-      />
-      <Header
-        open={open}
-        setOpen={setOpen}
-        activeItem={activeItem}
-        setRoute={setRoute}
-        route={route}
-      />
-      <Hero />
-      <Courses />
-      <Reviews/>
-      <Faqs/>
-      <Footer />
-    </div>
+    <>
+      <JsonLd data={structuredData} />
+      <Home initialCourses={courses} initialCategories={categories} initialFaq={faq} />
+    </>
   );
-};
-
-export default Page;
+}

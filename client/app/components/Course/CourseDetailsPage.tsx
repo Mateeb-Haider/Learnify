@@ -29,7 +29,7 @@ const CourseDetailsPage = ({ id }: Props) => {
       const publishableKey = config?.stripePublishableKey;
       setStripePromise(loadStripe(publishableKey));
     }
-    if (data) {
+    if (data && data?.course?.price > 0) {
       const amount = Math.round(data?.course?.price * 100);
       createPaymentIntent(amount);
     }
@@ -59,7 +59,8 @@ const CourseDetailsPage = ({ id }: Props) => {
             setOpen={setOpen}
             activeItem={1}
           />
-          {stripePromise && (
+          {/* Render the page even if Stripe isn't configured; buying is disabled then. */}
+          {data?.course && (
             <CourseDetail
               data={data?.course}
               stripePromise={stripePromise}

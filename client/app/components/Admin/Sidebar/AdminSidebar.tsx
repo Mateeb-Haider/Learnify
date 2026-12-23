@@ -23,6 +23,7 @@ import {
 import avatarDefault from "../../../../public/assets/avatar.png";
 import { useSelector } from "react-redux";
 import Link from "next/link";
+import Logo from "../../Brand/Logo";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 
@@ -343,16 +344,7 @@ const AdminSidebar: FC = () => {
           >
             {!isCollapsed && (
               <Box className="flex items-center justify-between w-full">
-                <Link href="/" className="no-underline">
-                  <Typography
-                    variant="h4"
-                    className="!text-[20px] font-bold font-Poppins 
-                      dark:text-white text-gray-900 
-                      bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
-                  >
-                    Learnify
-                  </Typography>
-                </Link>
+                <Logo size={28} />
               </Box>
             )}
           </MenuItem>
