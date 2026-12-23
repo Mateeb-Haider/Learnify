@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ThemeSwitcher } from "../utils/ThemeSwitcher";
 import React, { FC, useEffect, useState } from "react";
 import NavItems from "../utils/NavItems";
-import { HiOutlineMenuAlt3 } from "react-icons/hi";
-import { FaRegUserCircle } from "react-icons/fa";
+import { HiOutlineMenuAlt3, HiX } from "react-icons/hi";
+import Logo from "./Brand/Logo";
 import Login from "../components/Auth/Login";
 import SignUp from "../components/Auth/SignUp";
 import Verification from "../components/Auth/Verification";
@@ -81,119 +81,99 @@ const Header: FC<Props> = ({ activeItem, open, setOpen, route, setRoute }) => {
     }
   }, [data, isLoading, userData, logout]);
 
+  const openAuth = (r: "Login" | "Sign-Up") => {
+    setRoute(r);
+    setOpen(true);
+    setOpenSidebar(false);
+  };
+
+  const UserArea = ({ mobile = false }: { mobile?: boolean }) =>
+    userData ? (
+      <Link href="/profile" className="flex items-center gap-2" aria-label="Your profile" onClick={() => setOpenSidebar(false)}>
+        <Image
+          src={userData.avatar ? userData.avatar.url : avatar}
+          alt={userData.name || "Profile"}
+          height={36}
+          width={36}
+          className={`h-9 w-9 rounded-full object-cover ring-2 ${activeItem === 5 ? "ring-brand-600" : "ring-transparent"}`}
+        />
+        {mobile && <span className="text-sm font-medium">{userData.name}</span>}
+      </Link>
+    ) : (
+      <div className={mobile ? "flex flex-col gap-2" : "hidden items-center gap-2 800px:flex"}>
+        <button
+          type="button"
+          onClick={() => openAuth("Login")}
+          className="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-soft transition hover:bg-black/5 hover:text-ink dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          Log in
+        </button>
+        <button
+          type="button"
+          onClick={() => openAuth("Sign-Up")}
+          className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 dark:bg-white dark:text-ink dark:hover:bg-brand-100"
+        >
+          Join for free
+        </button>
+      </div>
+    );
+
   return (
-    <div className=" w-full relative ">
-      <div
-        className={`${
+    // `contents` lets the sticky header stick to the page, not to this wrapper.
+    <div className="contents">
+      <header
+        className={`sticky top-0 z-[80] w-full border-b transition-colors duration-300 ${
           active
-            ? "dark:bg-opacity-50 dark:bg-gradient-to-b dark:from-gray-900 dark:to-black fixed  top-0 left-0 w-full h-[80px] border-b z-[80] dark:border-[#ffffff1c] shadow-xl transition duration-500"
-            : "w-full border-b dark:border-[#ffffff1c] h-[80px] z-[80] dark:shadow"
-        }  `}
+            ? "border-black/10 bg-paper/90 backdrop-blur-md dark:border-white/10 dark:bg-[#0E1116]/90"
+            : "border-transparent bg-paper dark:bg-[#0E1116]"
+        }`}
       >
-        <div className="w-[95%] 800px:w-[92%] m-auto py-2 h-full">
-          <div className="w-full h-[80px] flex items-center justify-between p-3">
-            <div className="flex items-center">
-              <Link
-                href={"/"}
-                className="text-[25px] font-Poppins font-[500] text-black dark:text-white"
-              >
-                Learnify
-              </Link>
-            </div>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 lg:px-8">
+          <Logo size={30} />
 
-            {/* Center nav: hidden on small screens, centered using flex */}
-            <div className="hidden 800px:flex flex-1 justify-center">
-              <NavItems activeItem={activeItem} isMobile={false} />
-            </div>
+          <nav aria-label="Main" className="hidden flex-1 justify-center 800px:flex">
+            <NavItems activeItem={activeItem} isMobile={false} />
+          </nav>
 
-            {/* Right controls: theme, menu (mobile), user */}
-            <div className="flex items-center gap-4">
-              <ThemeSwitcher />
-
-              {/* Mobile menu icon */}
-              <div className="800px:hidden">
-                <HiOutlineMenuAlt3
-                  size={25}
-                  className="cursor-pointer dark:text-white text-black"
-                  onClick={() => setOpenSidebar(true)}
-                />
-              </div>
-
-              {userData ? (
-                <>
-                  <Link href="/profile">
-                    <Image
-                      src={userData.avatar ? userData.avatar.url : avatar}
-                      alt=""
-                      height={40}
-                      width={40}
-                      className="h-[40px] w-[40px] dark:bg-white dark:rounded-full"
-                      style={{
-                        border: activeItem === 5 ? "2px solid #37a39a" : "none",
-                      }}
-                    />
-                  </Link>
-                </>
-              ) : (
-                <FaRegUserCircle
-                  size={25}
-                  className="hidden 800px:block cursor-pointer dark:text-white text-black"
-                  onClick={() => setOpen(true)}
-                />
-              )}
-            </div>
+          <div className="flex items-center gap-1.5">
+            <ThemeSwitcher />
+            <UserArea />
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={openSidebar}
+              onClick={() => setOpenSidebar(true)}
+              className="rounded-lg p-2 text-ink hover:bg-black/5 dark:text-white dark:hover:bg-white/10 800px:hidden"
+            >
+              <HiOutlineMenuAlt3 size={22} />
+            </button>
           </div>
         </div>
-        {/* Mobile side bar */}
-        {openSidebar && (
-          <div
-            className="fixed w-full h-screen top-0 left-0 z-[99999] dark:bg-[unset] bg-[#00000024]"
-            onClick={handleClose}
-            id="screen"
-          >
-            <div className="w-[60%]  fixed z-[99999999] h-screen bg-white dark:bg-slate-900 dark:bg-opacity-90 top-0 right-0 ">
-              <div className="w-full text-center py-6">
-                <Link
-                  href={"/"}
-                  className="text-[25px] font-Poppins font-[500] text-black dark:text-white "
-                >
-                  Learnify
-                </Link>
-              </div>
-              <NavItems
-                activeItem={activeItem}
-                isMobile={true}
-                onItemClick={() => setOpenSidebar(false)}
-              />
-                {userData ? (
-                <>
-                  <Link href="/profile">
-                    <Image
-                      src={userData.avatar ? userData.avatar.url : avatar}
-                      alt=""
-                      height={40}
-                      width={40}
-                      className="h-[40px] w-[40px] dark:bg-white dark:rounded-full"
-                      style={{
-                        border: activeItem === 5 ? "2px solid #37a39a" : "none",
-                      }}
-                    />
-                  </Link>
-                </>
-              ) : (
-                <FaRegUserCircle
-                  size={25}
-                  className="hidden 800px:block cursor-pointer dark:text-white text-black"
-                  onClick={() => setOpen(true)}
-                />
-              )}
-              <br />
-              <br />
-              <p className="ml-4 dark:text-white text-black">© 2026 Learnify.</p>
+      </header>
+
+      {/* Mobile drawer */}
+      {openSidebar && (
+        <div className="fixed inset-0 z-[99999] bg-black/30 backdrop-blur-[2px]" onClick={handleClose} id="screen">
+          <aside className="fixed right-0 top-0 flex h-full w-[80%] max-w-xs flex-col bg-paper p-6 shadow-2xl dark:bg-[#12161C]">
+            <div className="flex items-center justify-between">
+              <Logo size={28} onClick={() => setOpenSidebar(false)} />
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setOpenSidebar(false)}
+                className="rounded-lg p-2 text-ink hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
+              >
+                <HiX size={20} />
+              </button>
             </div>
-          </div>
-        )}
-      </div>
+            <nav aria-label="Mobile" className="mt-8 flex-1">
+              <NavItems activeItem={activeItem} isMobile={true} onItemClick={() => setOpenSidebar(false)} />
+            </nav>
+            <UserArea mobile />
+            <p className="mt-6 text-xs text-ink-muted dark:text-gray-500">© {new Date().getFullYear()} Learnify</p>
+          </aside>
+        </div>
+      )}
       {route === "Login" && (
         <>
           {open && (

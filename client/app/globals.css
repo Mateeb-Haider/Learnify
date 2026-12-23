@@ -75,3 +75,24 @@ body {
 .shake{
   animation: shake 0.5s ease-in-out;
 }
+
+/* ---------- Site-wide base ---------- */
+html { scroll-behavior: smooth; }
+body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+::selection { background: #f2b33d; color: #14181f; }
+
+/* Subtle reveal on scroll: short distance, no blur, no bounce. */
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Hand-drawn style highlighter under a word. */
+.marker { background-image: linear-gradient(transparent 62%, rgba(242,179,61,.55) 62%, rgba(242,179,61,.55) 92%, transparent 92%); }
+.dark .marker { background-image: linear-gradient(transparent 62%, rgba(242,179,61,.35) 62%, rgba(242,179,61,.35) 92%, transparent 92%); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
