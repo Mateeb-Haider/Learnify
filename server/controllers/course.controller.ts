@@ -4,7 +4,7 @@ import ErrorHandler from "../utils/ErrorHandler";
 import cloudinary from "cloudinary";
 import { createCourse, getAllCoursesService } from "../services/course.service";
 import CourseModel from "../models/course.model";
-import { redis } from "../utils/redis";
+import { cacheGet, cacheSet, cacheDel } from "../utils/redis";
 import mongoose from "mongoose";
 import path from "path";
 import ejs from "ejs";
@@ -71,6 +71,7 @@ export const editCourse = catchAsyncErrors(
         },
         { new: true },
       );
+      await cacheDel(courseId, "allCourses");
       res.status(201).json({
         success: true,
         course,
@@ -87,7 +88,7 @@ export const getSingleCourse = catchAsyncErrors(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const courseId = req.params.id;
-      const isCacheExist = await redis.get(courseId);
+      const isCacheExist = await cacheGet(courseId);
 
       if (isCacheExist) {
         const course = JSON.parse(isCacheExist);
@@ -101,7 +102,7 @@ export const getSingleCourse = catchAsyncErrors(
           "-courseData.videoUrl -courseData.questions -courseData.suggestion -courseData.links",
         );
 
-        await redis.set(courseId, JSON.stringify(course), "EX", 604800); // 7days
+        await cacheSet(courseId, JSON.stringify(course), 604800); // 7days
         res.status(200).json({
           success: true,
           course,
@@ -118,7 +119,7 @@ export const getSingleCourse = catchAsyncErrors(
 export const getAllCourses = catchAsyncErrors(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const isCacheExist = await redis.get("allCourses");
+      const isCacheExist = await cacheGet("allCourses");
 
       if (isCacheExist) {
         const courses = JSON.parse(isCacheExist);
@@ -131,7 +132,7 @@ export const getAllCourses = catchAsyncErrors(
           "-courseData.videoUrl -courseData.questions -courseData.suggestion -courseData.links",
         );
 
-        await redis.set("allCourses", JSON.stringify(courses));
+        await cacheSet("allCourses", JSON.stringify(courses), 3600); // 1 hour
 
         res.status(200).json({
           success: true,
@@ -359,7 +360,7 @@ export const addReview = catchAsyncErrors(
       }
 
       await course?.save();
-      await redis.set(courseId, JSON.stringify(course), "EX", 604800);
+      await cacheSet(courseId, JSON.stringify(course), 604800);
       // create notification
       await NotificationModel.create({
         user: req.user?._id,
@@ -415,7 +416,7 @@ export const addReplyToReview = catchAsyncErrors(
       review.commentReplies?.push(replyData);
 
       await course.save();
-      await redis.set(courseId, JSON.stringify(course), "EX", 604800);
+      await cacheSet(courseId, JSON.stringify(course), 604800);
 
 
 
@@ -454,7 +455,7 @@ export const deleteCourse = catchAsyncErrors(
       }
 
       await course.deleteOne({ id });
-      await redis.del(id);
+      await cacheDel(id, "allCourses");
 
       res.status(200).json({
         success: true,
