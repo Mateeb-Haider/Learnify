@@ -263,8 +263,8 @@ const faq = {
 };
 
 const run = async () => {
-  const uri = process.env.DB_URI;
-  if (!uri) throw new Error("DB_URI is not set");
+  const uri = process.env.DB_URI || process.env.MONGODB_URI;
+  if (!uri) throw new Error("DB_URI (or MONGODB_URI) is not set");
   await mongoose.connect(uri);
   console.log(`Connected to ${mongoose.connection.host}/${mongoose.connection.name}`);
 

@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 require("dotenv").config();
 
-const dbUrl: string = process.env.DB_URI || "";
+// DB_URI, or MONGODB_URI as set by the Vercel Marketplace MongoDB Atlas integration.
+const dbUrl: string = process.env.DB_URI || process.env.MONGODB_URI || "";
 const serverless = Boolean(process.env.VERCEL);
 
 // One shared connection per process. On Vercel a warm function reuses it
