@@ -31,7 +31,7 @@ const Page = () => {
   const searchParams = useSearchParams();
   const urlSearch = searchParams?.get("title") || "";
 
-  const { data, isLoading } = useGetAllCoursesByUserQuery(undefined, {});
+  const { data, isLoading, isError } = useGetAllCoursesByUserQuery(undefined, {});
   const { data: categoriesData } = useGetHeroDataQuery("Categories", {});
   const [route, setRoute] = useState("Login");
   const [open, setOpen] = useState(false);
@@ -204,6 +204,11 @@ const Page = () => {
                 {Array.from({ length: 6 }).map((_, i) => (
                   <Skeleton key={i} />
                 ))}
+              </div>
+            ) : isError && all.length === 0 ? (
+              <div className="mt-10 rounded-2xl border border-dashed border-black/15 px-6 py-20 text-center dark:border-white/15">
+                <p className="font-display text-2xl font-semibold text-ink dark:text-white">The course catalog is offline right now</p>
+                <p className="mt-2 text-ink-soft dark:text-gray-400">We couldn&apos;t reach the course server. Please check back in a few minutes.</p>
               </div>
             ) : filtered.length === 0 ? (
               <div className="mt-10 rounded-2xl border border-dashed border-black/15 px-6 py-20 text-center dark:border-white/15">

@@ -4,6 +4,8 @@ export const apiSlice = createApi({
     reducerPath: "api",
     baseQuery: fetchBaseQuery({
         baseUrl: process.env.NEXT_PUBLIC_SERVER_URI,
+        // Fail instead of hanging forever when the API server is unreachable.
+        timeout: 15000,
 
     }),
     endpoints: (builder) => ({

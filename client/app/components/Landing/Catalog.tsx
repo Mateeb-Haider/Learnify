@@ -5,7 +5,7 @@ import React, { FC, useMemo, useState } from "react";
 import { ArrowRight, Star } from "lucide-react";
 import { courseMeta, formatPrice } from "./utils";
 
-type Props = { courses: any[]; categories: string[]; isLoading: boolean };
+type Props = { courses: any[]; categories: string[]; isLoading: boolean; unavailable?: boolean };
 
 const SORTS: Record<string, { label: string; fn: (a: any, b: any) => number }> = {
   popular: { label: "Most popular", fn: (a, b) => (b.purchased || 0) - (a.purchased || 0) },
@@ -73,7 +73,7 @@ const Skeleton = () => (
   </div>
 );
 
-const Catalog: FC<Props> = ({ courses, categories, isLoading }) => {
+const Catalog: FC<Props> = ({ courses, categories, isLoading, unavailable }) => {
   const [tab, setTab] = useState("All");
   const [sort, setSort] = useState("popular");
 
@@ -137,11 +137,20 @@ const Catalog: FC<Props> = ({ courses, categories, isLoading }) => {
           })}
         </div>
 
+        {unavailable ? (
+          <div className="mt-10 rounded-2xl border border-dashed border-black/15 px-6 py-16 text-center dark:border-white/15">
+            <p className="font-display text-2xl font-semibold text-ink dark:text-white">The course catalog is offline right now</p>
+            <p className="mx-auto mt-2 max-w-md text-ink-soft dark:text-gray-400">
+              We couldn&apos;t reach the course server. Please check back in a few minutes.
+            </p>
+          </div>
+        ) : (
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading && courses.length === 0
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} />)
             : list.map((c) => <CourseCard key={c._id} c={c} />)}
         </div>
+        )}
 
         <div className="mt-14 flex justify-center">
           <Link

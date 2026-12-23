@@ -172,11 +172,31 @@ const Hero: FC<Props> = ({ courses }) => {
           )}
         </div>
 
-        {featured ? <FeaturedCourse c={featured} /> : <div className="hidden aspect-[4/5] rounded-2xl bg-paper-deep lg:block" />}
+        {featured ? <FeaturedCourse c={featured} /> : <TopicsCard />}
       </div>
     </section>
   );
 };
+
+const TOPICS = ["Web Development", "AI & LLMs", "Data Science", "UI/UX Design", "DevOps", "Cybersecurity"];
+
+/** Shown in place of the featured course when no course data is available. */
+const TopicsCard: FC = () => (
+  <div className="relative mx-auto hidden w-full max-w-md lg:block lg:max-w-none">
+    <div className="absolute -right-4 -top-4 h-full w-full rounded-2xl bg-saffron dark:bg-brand-800" aria-hidden="true" />
+    <div className="relative rounded-2xl border border-black/10 bg-white p-8 dark:border-white/10 dark:bg-[#151A21]">
+      <p className="text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">What you can learn</p>
+      <ul className="mt-4 divide-y divide-black/5 dark:divide-white/5">
+        {TOPICS.map((t, i) => (
+          <li key={t} className="flex items-center justify-between py-3.5">
+            <span className="font-display text-xl font-semibold text-ink dark:text-white">{t}</span>
+            <span className="text-sm tabular-nums text-ink-muted">0{i + 1}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+);
 
 /** The top course, shown like a product screenshot. Ticking lessons updates the progress bar. */
 const FeaturedCourse: FC<{ c: any }> = ({ c }) => {

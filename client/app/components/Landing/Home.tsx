@@ -20,13 +20,15 @@ const Home: FC<Props> = ({ initialCourses, initialCategories, initialFaq }) => {
   const [route, setRoute] = useState("Login");
   const revealRef = useReveal<HTMLElement>();
 
-  const { data: courseData, isLoading } = useGetAllCoursesByUserQuery({});
+  const { data: courseData, isLoading, isError } = useGetAllCoursesByUserQuery({});
   const { data: categoryData } = useGetHeroDataQuery("Categories", {});
   const { data: faqData } = useGetHeroDataQuery("FAQ", {});
 
   const courses: any[] = courseData?.courses || initialCourses;
   const categories: string[] = categoryData?.layout?.categories?.map((c: any) => c.title) || initialCategories;
   const faq: any[] = faqData?.layout?.faq || initialFaq;
+  // API down and no server-rendered data: show a clear message instead of endless skeletons.
+  const unavailable = courses.length === 0 && isError;
   const freeCourse = courses.find((c) => c.price === 0);
 
   return (
@@ -34,7 +36,7 @@ const Home: FC<Props> = ({ initialCourses, initialCategories, initialFaq }) => {
       <Header open={open} setOpen={setOpen} activeItem={0} setRoute={setRoute} route={route} />
       <main id="main" ref={revealRef}>
         <Hero courses={courses} />
-        <Catalog courses={courses} categories={categories} isLoading={isLoading} />
+        <Catalog courses={courses} categories={categories} isLoading={isLoading} unavailable={unavailable} />
         <HowItWorks />
         <Reviews courses={courses} />
         <Faq faq={faq} />
